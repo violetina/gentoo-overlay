@@ -4,7 +4,7 @@ PYTHON_COMPAT=( python3_12 python3_13 python3_14 )
 DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517=setuptools
 
-inherit distutils-r1
+inherit desktop distutils-r1 xdg-utils
 
 MY_PV="0.23.3"
 
@@ -43,7 +43,8 @@ SRC_URI="
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="~amd64 ~arm64"
-IUSE="+azure +firecrawl +mcp +otlp +stt +tts +tui +web"
+IUSE="+azure +desktop +firecrawl +mcp +otlp +stt +tts +tui +web"
+REQUIRED_USE="desktop? ( web )"
 
 RESTRICT="
 	web? ( network-sandbox )
@@ -117,6 +118,20 @@ RDEPEND+="$(python_gen_cond_dep '
 ')"
 RDEPEND+="
 	tts? ( media-video/ffmpeg[lame] )
+"
+# The desktop launcher opens the dashboard as a Chromium-family --app window;
+# a normal browser tab keeps Ctrl+T/N/W for itself, the app window hands them
+# to the chat terminal.
+RDEPEND+="
+	desktop? (
+		net-misc/curl
+		|| (
+			www-client/google-chrome
+			www-client/google-chrome-beta
+			www-client/google-chrome-unstable
+			www-client/microsoft-edge
+		)
+	)
 "
 BDEPEND="
 	web? ( >=net-libs/nodejs-26.0.0 )
@@ -260,10 +275,21 @@ python_install_all() {
 
 	doenvd "${envd}"
 
+	if use desktop; then
+		dobin "${FILESDIR}"/hermes-dashboard-app
+		domenu "${FILESDIR}"/hermes-dashboard.desktop
+		newicon -s 1024 apps/desktop/assets/icon.png hermes-dashboard.png
+	fi
+
 	dodoc README.md SECURITY.md
 }
 
 pkg_postinst() {
+	if use desktop; then
+		xdg_desktop_database_update
+		xdg_icon_cache_update
+	fi
+
 	if ! use web || ! use tui; then
 		ewarn "Built without:$(usev !web ' web')$(usev !tui ' tui'). Both need"
 		ewarn "'pnpm install' against the npm registry during src_compile, which is"
@@ -296,6 +322,20 @@ pkg_postinst() {
 		elog "'pnpm run build' against a web/ checkout that is not installed."
 		elog ""
 	fi
+	if use desktop; then
+		elog "'Hermes Dashboard' in the application menu (hermes-dashboard-app)"
+		elog "opens http://127.0.0.1:9119/chat as a Chrome --app window, where"
+		elog "Ctrl+T/N/W reach the chat instead of opening tabs. If the dashboard"
+		elog "is not answering it tries 'systemctl --user start hermes-dashboard';"
+		elog "Hermes does not ship that unit, so without one start"
+		elog "'hermes dashboard --skip-build --no-open' yourself."
+		elog ""
+	fi
 	elog "Hermes Agent expects many optional providers and skills." \
 		"Ensure the corresponding Python packages are installed."
+}
+
+pkg_postrm() {
+	xdg_desktop_database_update
+	xdg_icon_cache_update
 }

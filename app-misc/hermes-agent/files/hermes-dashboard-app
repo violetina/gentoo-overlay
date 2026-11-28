@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Open the Hermes web dashboard as a standalone Chromium-family app window.
+#
+# In an --app window the browser does not reserve Ctrl+T/N/W etc., so those
+# keys reach the page: the xterm.js chat on /chat receives them as terminal
+# input instead of the browser opening tabs or windows. A dedicated
+# --user-data-dir makes it its own browser process with its own window class
+# (StartupWMClass in hermes-dashboard.desktop), so it never piggy-backs on an
+# already-open everyday browser window.
+#
+# Overrides: HERMES_DASHBOARD_URL, HERMES_APP_PROFILE, HERMES_APP_CLASS,
+# CHROME (browser binary). Extra arguments are passed to the browser.
+set -euo pipefail
+
+URL="${HERMES_DASHBOARD_URL:-http://127.0.0.1:9119/chat}"
+BASE="${URL%%/chat*}"
+PROFILE="${HERMES_APP_PROFILE:-${XDG_CONFIG_HOME:-$HOME/.config}/hermes-dashboard-app}"
+CLASS="${HERMES_APP_CLASS:-hermes-dashboard}"
+CHROME="${CHROME:-}"
+if [[ -z "$CHROME" ]]; then
+	for c in google-chrome-stable google-chrome google-chrome-beta \
+		google-chrome-unstable chromium chromium-browser microsoft-edge; do
+		if command -v "$c" >/dev/null 2>&1; then CHROME="$c"; break; fi
+	done
+fi
+[[ -n "$CHROME" ]] || { echo "hermes-dashboard-app: no Chrome/Chromium/Edge found" >&2; exit 1; }
+
+# Bring the dashboard up if it isn't. The hermes-dashboard user unit is
+# optional (created by the user, not this package); without it this is a
+# no-op and the window shows the browser's connection error.
+health="${BASE%/}/api/status"
+if ! curl -fsS -m 2 "$health" >/dev/null 2>&1; then
+	if systemctl --user start hermes-dashboard.service >/dev/null 2>&1; then
+		for _ in $(seq 1 30); do
+			curl -fsS -m 2 "$health" >/dev/null 2>&1 && break
+			sleep 1
+		done
+	fi
+fi
+
+exec "$CHROME" \
+	--user-data-dir="$PROFILE" \
+	--class="$CLASS" \
+	--no-first-run \
+	--no-default-browser-check \
+	--app="$URL" \
+	"$@"

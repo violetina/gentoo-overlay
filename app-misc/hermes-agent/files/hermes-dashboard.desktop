@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Hermes Dashboard
+GenericName=Hermes Agent Chat
+Comment=Hermes Agent web dashboard and chat (http://127.0.0.1:9119) as a desktop app
+Exec=hermes-dashboard-app
+Icon=hermes-dashboard
+Terminal=false
+Categories=Development;
+Keywords=hermes;agent;ai;chat;
+StartupNotify=true
+StartupWMClass=hermes-dashboard
