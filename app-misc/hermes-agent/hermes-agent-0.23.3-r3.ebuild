@@ -137,6 +137,11 @@ BDEPEND="
 	web? ( >=net-libs/nodejs-26.0.0 )
 	tui? ( >=net-libs/nodejs-26.0.0 )
 "
+# Upstream's app icon is a single 1024px PNG; hicolor has no 1024x1024
+# directory, so it is scaled to the sizes the theme actually indexes.
+BDEPEND+="
+	desktop? ( $(python_gen_cond_dep 'dev-python/pillow[${PYTHON_USEDEP}]') )
+"
 
 S="${WORKDIR}/${PN}-${MY_PV}"
 
@@ -282,7 +287,17 @@ python_install_all() {
 	if use desktop; then
 		dobin "${FILESDIR}"/hermes-dashboard-app
 		domenu "${FILESDIR}"/hermes-dashboard.desktop
-		newicon -s 1024 apps/desktop/assets/icon.png hermes-dashboard.png
+		local size
+		for size in 16 22 24 32 48 64 128 256 512; do
+			"${EPYTHON}" - "${size}" <<-EOF || die "icon resize to ${size} failed"
+				import sys
+				from PIL import Image
+				n = int(sys.argv[1])
+				Image.open("apps/desktop/assets/icon.png").resize(
+				    (n, n), Image.LANCZOS).save("${T}/hermes-dashboard-%d.png" % n)
+			EOF
+			newicon -s "${size}" "${T}/hermes-dashboard-${size}.png" hermes-dashboard.png
+		done
 	fi
 
 	dodoc README.md SECURITY.md
