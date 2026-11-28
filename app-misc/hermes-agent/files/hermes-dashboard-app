@@ -25,9 +25,9 @@ if [[ -z "$CHROME" ]]; then
 fi
 [[ -n "$CHROME" ]] || { echo "hermes-dashboard-app: no Chrome/Chromium/Edge found" >&2; exit 1; }
 
-# Bring the dashboard up if it isn't. The hermes-dashboard user unit is
-# optional (created by the user, not this package); without it this is a
-# no-op and the window shows the browser's connection error.
+# Bring the dashboard up if it isn't, via the hermes-dashboard user unit
+# (installed with USE=web). Without it this is a no-op and the window shows
+# the browser's connection error.
 health="${BASE%/}/api/status"
 if ! curl -fsS -m 2 "$health" >/dev/null 2>&1; then
 	if systemctl --user start hermes-dashboard.service >/dev/null 2>&1; then

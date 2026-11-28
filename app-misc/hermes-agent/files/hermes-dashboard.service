@@ -1,0 +1,26 @@
+[Unit]
+Description=Hermes Agent Web Dashboard (http://127.0.0.1:9119)
+Documentation=https://hermes-agent.nousresearch.com/docs
+After=network-online.target hermes-gateway.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Bundled skills/locales/web_dist paths; systemd does not read /etc/env.d.
+EnvironmentFile=-/etc/env.d/99hermes-agent
+Environment=HERMES_HOME=%h/.hermes
+# Fixed launch identity: tells hermes this process is supervised, so
+# `hermes dashboard --stop`/updates restart the unit instead of killing it.
+Environment=HERMES_SUPERVISED_CHILD=1
+WorkingDirectory=-%h/.hermes
+# --skip-build: serve the web_dist installed by the package; there is no
+# web/ checkout to rebuild.
+ExecStart=/usr/bin/hermes dashboard --host 127.0.0.1 --port 9119 --no-open --skip-build
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=default.target

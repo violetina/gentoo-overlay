@@ -33,7 +33,8 @@
     <flag name="tui">Build the Ink/React terminal UI (esbuild bundle). Requires
       network access during src_compile for 'npm ci', so it lifts
       network-sandbox.</flag>
-    <flag name="web">Build the Vite/React web dashboard. Requires network access
+    <flag name="web">Build the Vite/React web dashboard and install the
+      hermes-dashboard systemd user unit that serves it. Requires network access
       during src_compile for 'npm ci', so it lifts network-sandbox.</flag>
   </use>
   <upstream>

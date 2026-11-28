@@ -4,7 +4,7 @@ PYTHON_COMPAT=( python3_12 python3_13 python3_14 )
 DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517=setuptools
 
-inherit desktop distutils-r1 xdg-utils
+inherit desktop distutils-r1 systemd xdg-utils
 
 MY_PV="0.23.3"
 
@@ -275,6 +275,10 @@ python_install_all() {
 
 	doenvd "${envd}"
 
+	if use web; then
+		systemd_douserunit "${FILESDIR}"/hermes-dashboard.service
+	fi
+
 	if use desktop; then
 		dobin "${FILESDIR}"/hermes-dashboard-app
 		domenu "${FILESDIR}"/hermes-dashboard.desktop
@@ -322,13 +326,18 @@ pkg_postinst() {
 		elog "'pnpm run build' against a web/ checkout that is not installed."
 		elog ""
 	fi
+	if use web; then
+		elog "A systemd user unit serves the dashboard on 127.0.0.1:9119:"
+		elog "  systemctl --user enable --now hermes-dashboard.service"
+		elog "A ~/.config/systemd/user/hermes-dashboard.service of your own"
+		elog "overrides it; remove that file to use the packaged unit."
+		elog ""
+	fi
 	if use desktop; then
 		elog "'Hermes Dashboard' in the application menu (hermes-dashboard-app)"
 		elog "opens http://127.0.0.1:9119/chat as a Chrome --app window, where"
 		elog "Ctrl+T/N/W reach the chat instead of opening tabs. If the dashboard"
-		elog "is not answering it tries 'systemctl --user start hermes-dashboard';"
-		elog "Hermes does not ship that unit, so without one start"
-		elog "'hermes dashboard --skip-build --no-open' yourself."
+		elog "is not answering it starts the hermes-dashboard user unit first."
 		elog ""
 	fi
 	elog "Hermes Agent expects many optional providers and skills." \
