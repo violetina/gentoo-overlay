@@ -96,6 +96,8 @@ RDEPEND="$(python_gen_cond_dep '
 RDEPEND+="
 	tui? ( >=net-libs/nodejs-26.0.0 )
 "
+# mcp: upstream pins mcp==2.3.0; 1.x lacks max_sse_event_size in
+# streamable_http_client, so the MCP client fails to connect.
 RDEPEND+="$(python_gen_cond_dep '
 	azure? (
 		dev-python/azure-identity[${PYTHON_USEDEP}]
@@ -104,7 +106,7 @@ RDEPEND+="$(python_gen_cond_dep '
 		dev-python/firecrawl-py[${PYTHON_USEDEP}]
 	)
 	mcp? (
-		dev-python/mcp[${PYTHON_USEDEP}]
+		>=dev-python/mcp-2.3.0[${PYTHON_USEDEP}]
 	)
 	otlp? (
 		dev-python/opentelemetry-exporter-otlp-proto-http[${PYTHON_USEDEP}]

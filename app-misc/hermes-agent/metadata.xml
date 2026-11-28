@@ -20,7 +20,7 @@
       --app window, so Ctrl+T/N/W go to the chat terminal instead of opening browser
       tabs. Requires USE=web.</flag>
     <flag name="firecrawl">Enable the Firecrawl web-search backend (dev-python/firecrawl-py).</flag>
-    <flag name="mcp">Enable the Model Context Protocol client SDK (dev-python/mcp, GURU)
+    <flag name="mcp">Enable the Model Context Protocol client SDK (dev-python/mcp 2.x, from this overlay until GURU has it)
       for 'hermes mcp login' and the computer_use stdio client.</flag>
     <flag name="otlp">Enable OTLP-over-HTTP monitoring export (opentelemetry-sdk plus the
       proto-http exporter).</flag>
