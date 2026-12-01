@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>schizoid69@gmail.com</email>
+		<name>Tina</name>
+	</maintainer>
+	<longdescription>
+		Prebuilt release binary of OpenBao, an open-source secrets management
+		and encryption server (Linux Foundation fork of HashiCorp Vault),
+		with a hardened loopback-first systemd unit.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">openbao/openbao</remote-id>
+	</upstream>
+</pkgmetadata>
