@@ -1,0 +1,28 @@
+--- a/agent/anthropic_adapter.py
++++ b/agent/anthropic_adapter.py
+@@ -376,9 +376,23 @@
+     }
+ 
+ 
++def _sdk_http_package():
++    """The HTTP package the installed Anthropic SDK is built on.
++
++    anthropic>=2 is built on ``httpx2`` and raises ``TypeError`` for ``httpx`` objects
++    (``Timeout``, ``Client``); older releases use ``httpx``. Objects handed to the SDK must come
++    from the same package, so ask the SDK instead of assuming."""
++    try:
++        from anthropic._base_client import httpx2 as sdk_http
++    except ImportError:
++        import httpx as sdk_http
++    return sdk_http
++
++
+ def _client_timeout(timeout):
+-    """httpx.Timeout with the caller's read timeout (default 900s) and a 10s connect."""
+-    from httpx import Timeout
++    """Timeout with the caller's read timeout (default 900s) and a 10s connect, built from the
++    HTTP package the Anthropic SDK uses (see ``_sdk_http_package``)."""
++    Timeout = _sdk_http_package().Timeout
+     read = timeout if (isinstance(timeout, (int, float)) and timeout > 0) else 900.0
+     return Timeout(timeout=float(read), connect=10.0)
+ 
